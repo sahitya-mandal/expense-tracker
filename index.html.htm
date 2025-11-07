@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker Pro</title> 
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --secondary: #f72585;
+            --danger: #e63946;
+            --success: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --white: #ffffff;
+            --income: #2ecc71;
+            --expense: #e74c3c;
+            --transition: all 0.3s ease;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e7eb 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .balance-container {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.1) 0%, rgba(247, 37, 133, 0.1) 100%);
+        }
+
+        .balance-amount {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: var(--primary);
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            background: var(--white);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .income-box {
+            border-top: 4px solid var(--income);
+        }
+
+        .expense-box {
+            border-top: 4px solid var(--expense);
+        }
+
+        .stat-amount {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .income-amount {
+            color: var(--income);
+        }
+
+        .expense-amount {
+            color: var(--expense);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        button {
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            color: var(--white);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            width: 100%;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .transactions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .transaction {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+            animation: slideIn 0.3s ease forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .transaction-amount {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .income {
+            color: var(--income);
+        }
+
+        .expense {
+            color: var(--expense);
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+
+        .delete-btn {
+            background: var(--danger);
+            color: var(--white);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .delete-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--gray);
+        }
+
+        .clear-all-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        @media (max-width: 768px) {
+            .stats-container {
+                flex-direction: column;
+            }
+
+            .balance-amount {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Expense Tracker</h1>
+
+        <div class="card balance-container">
+            <h2>Your Balance</h2>
+            <div class="balance-amount" id="balance">₹0.00</div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-box income-box">
+                <h4>Income</h4>
+                <div class="stat-amount income-amount" id="income">₹0.00</div>
+            </div>
+            <div class="stat-box expense-box">
+                <h4>Expense</h4>
+                <div class="stat-amount expense-amount" id="expense">₹0.00</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Add Transaction</h3>
+            <form id="transaction-form">
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <input type="text" id="description" placeholder="What's this for?" required>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Amount</label>
+                    <input type="number" id="amount" placeholder="Enter amount" required>
+                </div>
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" required>
+                        <option value="">Select category</option>
+                        <option value="food">Food</option>
+                        <option value="transport">Transport</option>
+                        <option value="shopping">Shopping</option>
+                        <option value="income">Income</option>
+                    </select>
+                </div>
+                <!-- Submit Button -->
+                <button type="submit">Add Transaction</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="transactions-header">
+                <h3>Transaction History</h3>
+                <button class="clear-all-btn" id="clear-all">Clear All</button>
+            </div>
+            <div id="transactions-list">
+                <div class="empty-state">
+                    No transactions yet
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const transactionForm = document.getElementById('transaction-form');
+        const transactionsList = document.getElementById('transactions-list');
+        const balanceElement = document.getElementById('balance');
+        const incomeElement = document.getElementById('income');
+        const expenseElement = document.getElementById('expense');
+        const clearAllBtn = document.getElementById('clear-all');
+
+        // Local Storage
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+        // Initialize app
+        function init() {
+            transactionForm.addEventListener('submit', addTransaction);
+            clearAllBtn.addEventListener('click', clearAllTransactions);
+            updateUI();
+        }
+
+        // Add transaction
+        function addTransaction(e) {
+            e.preventDefault();
+            try {
+                const date = document.getElementById('date').value; // Get the selected date
+                const description = document.getElementById('description').value.trim();
+                const amount = parseFloat(document.getElementById('amount').value);
+                const category = document.getElementById('category').value;
+
+                // Validate inputs
+                if (!description || isNaN(amount) || amount <= 0 || !category || !date) {
+                    alert("Please fill in all fields correctly.");
+                    return;
+                }
+
+                const transaction = {
+                    id: Date.now(),
+                    date, // Store the selected date
+                    description,
+                    amount,
+                    category
+                };
+
+                transactions.push(transaction);
+                saveTransactions();
+                updateUI();
+                transactionForm.reset();
+            } catch (error) {
+                console.error("Error adding transaction:", error);
+                alert("An error occurred while adding the transaction. Please try again.");
+            }
+        }
+
+        // Delete transaction
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveTransactions();
+            updateUI();
+        }
+
+        // Clear all transactions
+        function clearAllTransactions() {
+            if (confirm('Delete all transaction history?')) {
+                transactions = [];
+                saveTransactions();
+                updateUI();
+            }
+        }
+
+        // Save to localStorage
+        function saveTransactions() {
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+
+        // Update UI
+        function updateUI() {
+            try {
+                // Update balance
+                const balance = transactions.reduce((total, t) => {
+                    return t.category === 'income' ? total + t.amount : total - t.amount;
+                }, 0);
+                balanceElement.textContent = '₹' + balance.toFixed(2);
+
+                // Update income and expense
+                const income = transactions
+                    .filter(t => t.category === 'income')
+                    .reduce((total, t) => total + t.amount, 0);
+
+                const expense = transactions
+                    .filter(t => t.category !== 'income')
+                    .reduce((total, t) => total + t.amount, 0);
+                incomeElement.textContent = '₹' + income.toFixed(2);
+                expenseElement.textContent = '₹' + expense.toFixed(2);
+                expenseElement.textContent = '₹' + expense.toFixed(2);
+                // Update transactions list
+                transactionsList.innerHTML = '';
+
+                if (transactions.length === 0) {
+                    transactionsList.innerHTML = '<div class="empty-state">No transactions yet</div>';
+                    return;
+                }
+
+                transactions.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(t => {
+                    const transactionEl = document.createElement('div');
+                    transactionEl.className = 'transaction';
+
+                    transactionEl.innerHTML = `
+                        <div style="flex-grow: 1">
+                            <div>${t.date} - ${t.description}</div> <!-- Display date with description -->
+                            <div class="category-badge">${t.category}</div>
+                        </div>
+                        <div class="transaction-amount ${t.category === 'income' ? 'income' : 'expense'}">
+                            ${t.category === 'income' ? '+' : '-'}₹${t.amount.toFixed(2)}
+                        </div>
+                        <button class="delete-btn" onclick="deleteTransaction(${t.id})">&times;</button>
+                    `;
+
+                    transactionsList.appendChild(transactionEl);
+                });
+            } catch (error) {
+                console.error("Error updating UI:", error);
+                alert("An error occurred while updating the UI. Please refresh the page.");
+            }
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', init);
+    </script>  
+</body>
+</html>  
